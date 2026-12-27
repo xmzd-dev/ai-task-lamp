@@ -1,5 +1,7 @@
 # AI 指示灯 · AI Task Lamp
 
+[下载 Windows x64 安装包](https://github.com/xiaoming1588/ai-task-lamp/releases/latest/download/AI-Lamp-Setup.exe) · [首个公开版本 v1.0.0](https://github.com/xiaoming1588/ai-task-lamp/releases/tag/v1.0.0) · [构建指南](BUILD.md) · [MIT](LICENSE)
+
 **AI 还在干活，还是在等我确认？看一眼桌上的灯就知道。**
 
 AI 指示灯是一款 Windows 托盘应用。它读取 Codex、DeepSeek Harness 等编程助手的任务状态，用一盏 USB 三色灯和蜂鸣器提醒你什么时候需要回到电脑前。
@@ -32,7 +34,7 @@ AI 指示灯是一款 Windows 托盘应用。它读取 Codex、DeepSeek Harness 
 
 ## 安装与使用
 
-> 当前仓库展示项目功能和界面，安装包暂未公开发布。以下步骤供已有安装包的用户参考。
+> Windows 安装包未做代码签名。请从本仓库的 [Releases](https://github.com/xiaoming1588/ai-task-lamp/releases) 获取安装包及同版本的 SHA-256 校验文件。源码压缩包用于开发，直接使用请下载 EXE。
 
 **准备一台 Windows x64 电脑和一盏协议匹配的 USB 三色灯。** 当前版本只识别 `VID 1A86 / PID 5523` 的 CH341A 串口设备，串口参数为 `9600 8N1`。同样的 USB 芯片也可能用在其他设备上，请先核对灯具协议。
 
@@ -74,6 +76,12 @@ AI 指示灯是一款 Windows 托盘应用。它读取 Codex、DeepSeek Harness 
 - **软件有状态，灯没亮**　先检查设备页的连接状态、端口和「全部熄灯」开关。请确保其他串口工具或独立灯控插件没有占用同一设备。
 - **灯能自检，应用没反应**　检查应用是否参与灯控、是否使用默认会话目录，或是否已配置 Hook。客户端日志格式变化、文件占用或事件缺失都可能影响识别。
 - **停用与还原**　先移除自己添加的 Hook，再在安装包所在目录运行 `.\AI-Lamp-Setup.exe --restore` 并确认。此操作保留数据和驱动，检测到旧版 CodexLamp 时会恢复旧版启动项。
+
+## 开发与许可
+
+桌面界面和串口控制使用 C#、WPF 和 .NET Framework。Node.js 负责增量读取本机会话。源码、测试、Hook 适配器及安装程序构建脚本都在本仓库，见[从源码构建](BUILD.md)。
+
+项目自有代码采用 [MIT 许可证](LICENSE)，版权归 xiaoming1588 所有。安装包中的 Node.js 和 WCH 驱动沿用各自的条款，详见[第三方组件说明](THIRD-PARTY.md)。
 
 ## 反馈问题
 
