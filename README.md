@@ -36,7 +36,9 @@ AI 指示灯是一款 Windows 托盘应用。它读取 Codex、DeepSeek Harness 
 
 > Windows 安装包未做代码签名。请从本仓库的 [Releases](https://github.com/xiaoming1588/ai-task-lamp/releases) 获取安装包及同版本的 SHA-256 校验文件。源码压缩包用于开发，直接使用请下载 EXE。
 
-**准备一台 Windows x64 电脑和一盏协议匹配的 USB 三色灯。** 当前版本只识别 `VID 1A86 / PID 5523` 的 CH341A 串口设备，串口参数为 `9600 8N1`。同样的 USB 芯片也可能用在其他设备上，请先核对灯具协议。
+**实测灯具**　[单筒 USB 三色指示灯（带蜂鸣器） · 淘宝商品页](https://item.taobao.com/item.htm?id=843823173516)
+
+**兼容性**　软件适用于 Windows x64，当前只识别设备 ID 为 `VID 1A86 / PID 5523` 的 CH341A 串口设备，串口参数为 `9600 8N1`。使用相同芯片的灯具也可能采用不同的控制协议，选购前请核对具体型号和协议。
 
 1. 运行安装程序 `AI-Lamp-Setup.exe`。它会创建桌面快捷方式和当前用户的登录启动项。
 2. 插入指示灯，打开「AI 指示灯 → 设备与接入」。如果检测到多个设备，请手动选择灯所在的 COM 口。
