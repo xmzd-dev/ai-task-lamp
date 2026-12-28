@@ -138,7 +138,7 @@ public partial class Board {
     }
     void Toast(string s){if(notice==null)return;notice.Text=s;toastUntil=Device.Now+3500;updated=0;}
     void ShowOutput(){
-        beacon.ShowColor(dev.Ready?dev.Output.Shown:LampColor.Off);
+        ShowLight(dev.Ready?dev.Output.Shown:LampColor.Off);
     }
     void Redraw(){
         long now=Device.Now;if(now>=toastUntil)notice.Text="";

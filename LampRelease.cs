@@ -4,5 +4,5 @@ using System.Reflection;
 [assembly: AssemblyVersion(LampRelease.Version+".0")]
 [assembly: AssemblyFileVersion(LampRelease.Version+".0")]
 internal static class LampRelease {
-    internal const string Version="1.0.0";
+    internal const string Version="1.0.1";
 }

@@ -6,9 +6,11 @@ using System.Windows.Media;
 public sealed class Beacon : FrameworkElement {
     public LampColor Current { get; private set; }
     static readonly string[] Names={"熄灭","黄色","绿色","红色"};
+    static readonly string[] LensColors={"#314C44","#FFD466","#57E6AC","#FF806D"};
+    internal static string LensColor(LampColor color){return LensColors[(int)color];}
     static readonly DrawingGroup[] Frames = {
-        Make("#314C44",false), Make("#FFD466",true),
-        Make("#57E6AC",true), Make("#FF806D",true)
+        Make(LampColor.Off), Make(LampColor.Yellow),
+        Make(LampColor.Green), Make(LampColor.Red)
     };
 
     public Beacon() {
@@ -28,13 +30,14 @@ public sealed class Beacon : FrameworkElement {
     static SolidColorBrush Ink(string hex) {
         return new SolidColorBrush((Color)ColorConverter.ConvertFromString(hex));
     }
-    static DrawingGroup Make(string color,bool on) {
+    static DrawingGroup Make(LampColor color) {
+        bool on=color!=LampColor.Off;
         var drawing=new DrawingGroup();
         using(var dc=drawing.Open()){
             dc.PushTransform(new TranslateTransform(124,0));
             var outline=new Pen(Ink("#52766A"),1.4);
             var housing=Ink("#0D231E");
-            var light=Ink(color);
+            var light=Ink(LensColor(color));
             // The rim, lens and foot all share the panel's rounded outline.
             var shell=Geometry.Parse("M-46,195 V43 C-46,25 -31,20 0,20 C31,20 46,25 46,43 V195 Z");
             if(on) {

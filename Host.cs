@@ -21,6 +21,8 @@ public partial class Board : Window {
     readonly Relay relay=new Relay(Device.Now);
     readonly DispatcherTimer timer=new DispatcherTimer(DispatcherPriority.Normal);
     readonly Forms.NotifyIcon tray=new Forms.NotifyIcon();
+    readonly Dictionary<LampColor,System.Drawing.Icon> trayIcons=new Dictionary<LampColor,System.Drawing.Icon>();
+    LampColor trayColor;
     readonly string id=Guid.NewGuid().ToString("N");
     readonly int session=Process.GetCurrentProcess().SessionId;
     readonly Dictionary<string,EventWaitHandle> commands=new Dictionary<string,EventWaitHandle>();
@@ -136,9 +138,9 @@ public partial class Board : Window {
         tray.ContextMenuStrip.Items.Add(new Forms.ToolStripSeparator());
         Item("退出并交还 DSH",()=>ActionFor("quit"));
         tray.MouseDoubleClick+=delegate(object sender,Forms.MouseEventArgs e){if(e.Button==Forms.MouseButtons.Left)ActionFor("open");};
-        TrayUpdate();tray.Visible=true;
+        ShowOutput();UpdateTrayMenu();tray.Visible=true;
     }
-    void TrayUpdate(){
+    void UpdateTrayMenu(){
         string caption=opt.Dark?"已熄灯":Engine.Caption(engine.Group);
         string title="AI 指示灯  ·  "+(dev.Ready?dev.Port:dev.Problem)+"  ·  "+caption+
             (engine.Owner!="none"?"  ·  "+engine.Owner:"")+(opt.Quiet(Device.Now)?"  ·  静音":"");
@@ -147,17 +149,35 @@ public partial class Board : Window {
         switchC.Text="Codex 参与    "+hotLight;switchC.Checked=opt.Enabled[0];
         muteC.Text="Codex 静音    "+hotSound;muteC.Checked=opt.Muted[0];
         muteAll.Checked=opt.Silence;blackout.Checked=opt.Dark;
+    }
+    // Both views use the same serial output sample, even when the window is hidden.
+    internal void ShowLight(LampColor color){
+        beacon.ShowColor(color);
+        if(tray.Icon!=null && trayColor==color)return;
+        System.Drawing.Icon icon;
+        if(!trayIcons.TryGetValue(color,out icon)){
+            icon=MakeTrayIcon(color);
+            trayIcons.Add(color,icon);
+        }
+        tray.Icon=icon;
+        trayColor=color;
+    }
+    static System.Drawing.Icon MakeTrayIcon(LampColor color){
         using(var bitmap=new Bitmap(32,32))
-        using(var g=Graphics.FromImage(bitmap)){
+        using(var g=Graphics.FromImage(bitmap))
+        using(var lens=new SolidBrush(ColorTranslator.FromHtml(Beacon.LensColor(color)))){
             g.SmoothingMode=System.Drawing.Drawing2D.SmoothingMode.AntiAlias;
             g.FillEllipse(Brushes.White,0,0,31,31);g.FillEllipse(Brushes.DarkSlateGray,1,1,29,29);
-            var b=opt.Dark||!dev.Ready?Brushes.Gray:engine.Group=="green"?Brushes.SpringGreen:
-                engine.State=="error"?Brushes.Tomato:engine.State!="off"?Brushes.Gold:Brushes.LightSlateGray;
-            g.FillEllipse(b,6,6,19,19);if(engine.Mixed)g.FillPie(Brushes.SpringGreen,6,6,19,19,90,180);
-            var h=bitmap.GetHicon();var old=tray.Icon;
-            try{using(var icon=System.Drawing.Icon.FromHandle(h))tray.Icon=(System.Drawing.Icon)icon.Clone();}finally{DestroyIcon(h);}
-            if(old!=null)old.Dispose();
+            g.FillEllipse(lens,6,6,19,19);
+            var h=bitmap.GetHicon();
+            try{using(var icon=System.Drawing.Icon.FromHandle(h))return (System.Drawing.Icon)icon.Clone();}
+            finally{DestroyIcon(h);}
         }
+    }
+    internal void DisposeTray(){
+        tray.Visible=false;tray.Dispose();
+        foreach(var icon in trayIcons.Values)icon.Dispose();
+        trayIcons.Clear();
     }
     bool Alive(string name){
         bool found=false;
@@ -201,7 +221,7 @@ public partial class Board : Window {
         dev.Wanted=trial!=""?trial:engine.Display;
         if(engine.Sound(now,dev.Ready && trial=="" && now>=born+2000))dev.Beep(opt.Pulse);
         if(prevGroup!=engine.Group || now>=nextBeat){
-            prevGroup=engine.Group;nextBeat=now+1100;Beat(true);TrayUpdate();
+            prevGroup=engine.Group;nextBeat=now+1100;Beat(true);UpdateTrayMenu();
         }
         if(now>=nextUi){
             nextUi=now+90;
@@ -213,7 +233,7 @@ public partial class Board : Window {
             enabled=opt.Enabled[0],muted=opt.Muted[0],codexRunning=codexProcess,codexState=engine.States[0],
             dshOnline=dshBridge||dshProcess,dshBridge=dshBridge,dshMuted=opt.Muted[1],
             logReader=last==null?"pending":last.log,serialReady=dev.Ready,port=dev.Port,hardwareError=dev.Problem,
-            output=dev.Output.Shown.ToString(),preview=beacon.Current.ToString(),lastIntervalMs=dev.Output.LastIntervalMs,
+            output=dev.Output.Shown.ToString(),preview=beacon.Current.ToString(),tray=trayColor.ToString(),lastIntervalMs=dev.Output.LastIntervalMs,
             lightKey=hotLight,soundKey=hotSound,version=LampRelease.Version,counts=engine.Counts,seconds=opt.Seconds,completed=engine.Completed});
     }
     public void Shutdown(){
@@ -222,7 +242,7 @@ public partial class Board : Window {
         SystemEvents.SessionSwitch-=SessionSwitch;SystemEvents.PowerModeChanged-=PowerChange;
         dev.Output.Changed-=OutputChanged;
         dev.Dispose();ShowOutput();Beat(false);host.Dispose();
-        tray.Visible=false;tray.Dispose();
+        DisposeTray();
         foreach(var ev in commands.Values)ev.Dispose();
         Application.Current.Shutdown();
     }

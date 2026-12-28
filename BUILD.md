@@ -27,7 +27,7 @@ $deps = Get-ChildItem -LiteralPath $dir.FullName -Directory -Filter 'verify-*' |
 
 - `release/AI-Lamp-Setup.exe` 和 `release/AI-Lamp-Setup.exe.sha256` 是发布附件。每次编译会产生新文件，校验值对应本次构建。
 - `build/<随机目录>/` 存放测试程序、界面模拟图、打包内容与解包校验副本。构建测试不会打开串口或触发蜂鸣器。
-- `Validate.cs` 检查提醒优先级、计时、串口命令和断线恢复。`Integration.cs` 检查界面、灯色和 Hook 事件。
+- `Validate.cs` 检查提醒优先级、计时、串口命令和断线恢复。`Integration.cs` 检查界面、隐藏窗口时的托盘图标与预览灯色、图标复用和 Hook 事件。
 - `tasks.mjs` 与 `dsh-events.test.mjs` 使用临时合成日志，覆盖并发会话、取消、重试、部分写入和 UTF-8 边界。
 - 已安装版本可用 `.\installed-check.ps1 -HealthOnly` 只读检查。省略该参数会临时修改设置、重启托盘程序并执行实体灯光测试，日常构建不会调用它。
 

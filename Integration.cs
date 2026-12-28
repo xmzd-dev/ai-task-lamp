@@ -19,14 +19,31 @@ class TestHost {
     static void Click(Border b){
         b.RaiseEvent(new MouseButtonEventArgs(Mouse.PrimaryDevice,Environment.TickCount,MouseButton.Left){RoutedEvent=UIElement.MouseLeftButtonUpEvent});
     }
-    static void CheckBeacon(Beacon lamp) {
+    static void CheckBeacon(Board ui,Beacon lamp,System.Windows.Forms.NotifyIcon tray) {
+        Check(!ui.IsVisible && !tray.Visible,"test hidden without registering a shell icon");
         var output=new LampOutput((channel,value)=>{});
-        output.Changed+=()=>lamp.ShowColor(output.Shown);
+        var frames=new Dictionary<LampColor,System.Drawing.Icon>();
+        output.Changed+=()=>{
+            var color=output.Shown;
+            ui.ShowLight(color);
+            Check(lamp.Current==color && tray.Icon!=null,"hidden preview and tray "+color);
+            if(frames.ContainsKey(color)){
+                Check(Object.ReferenceEquals(tray.Icon,frames[color]),"reuse tray icon "+color);
+            }else{
+                frames.Add(color,tray.Icon);
+                int rgb=System.Drawing.ColorTranslator.FromHtml(Beacon.LensColor(color)).ToArgb();
+                using(var bitmap=tray.Icon.ToBitmap()){
+                    Check(bitmap.GetPixel(11,16).ToArgb()==rgb && bitmap.GetPixel(20,16).ToArgb()==rgb,
+                        "single colour on both sides of the tray light "+color);
+                }
+            }
+        };
         output.Apply("working",100); Check(lamp.Current==LampColor.Yellow,"blink amber on");
-        output.Apply("working",800); Check(lamp.Current==LampColor.Off,"blink amber off");
-        output.Apply("waiting",800); Check(lamp.Current==LampColor.Yellow,"steady amber");
-        output.Apply("error",900); Check(lamp.Current==LampColor.Red,"blink red on");
-        output.Apply("error",1400); Check(lamp.Current==LampColor.Off,"blink red off");
+        output.Apply("working",600); Check(lamp.Current==LampColor.Off,"blink amber off");
+        output.Apply("working",1100); Check(lamp.Current==LampColor.Yellow,"blink amber on again");
+        output.Apply("waiting",1200);output.Apply("waiting",1800);Check(lamp.Current==LampColor.Yellow,"steady amber");
+        output.Apply("error",1900); Check(lamp.Current==LampColor.Red,"blink red on");
+        output.Apply("error",2400); Check(lamp.Current==LampColor.Off,"blink red off");
         foreach(string state in new[]{"working","waiting","error"}){
             output.Reset();
             var engine=new Engine(new Options());
@@ -42,6 +59,7 @@ class TestHost {
         }
         output.Apply("yellow",7900); Check(lamp.Current==LampColor.Yellow,"trial light");
         output.Reset(); Check(lamp.Current==LampColor.Off,"light off after disconnect");
+        Check(frames.Count==4,"all four tray icons exercised");
     }
     static void RenderBeaconStates(){
         var phases=new[]{LampColor.Off,LampColor.Red,LampColor.Yellow,LampColor.Green};
@@ -75,7 +93,10 @@ class TestHost {
         var app=new Application();
         var ui=new Board(true);
         var fl=BindingFlags.Instance|BindingFlags.NonPublic;
-        CheckBeacon((Beacon)typeof(Board).GetField("beacon",fl).GetValue(ui));
+        try{
+            CheckBeacon(ui,(Beacon)typeof(Board).GetField("beacon",fl).GetValue(ui),
+                (System.Windows.Forms.NotifyIcon)typeof(Board).GetField("tray",fl).GetValue(ui));
+        }finally{ui.DisposeTray();}
         RenderBeaconStates();
         var nav=(Border[])typeof(Board).GetField("nav",fl).GetValue(ui);
         var en=(Border[])typeof(Board).GetField("enabled",fl).GetValue(ui);

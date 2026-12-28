@@ -1,16 +1,18 @@
 # AI 指示灯 · AI Task Lamp
 
-[下载 Windows x64 安装包](https://github.com/xiaoming1588/ai-task-lamp/releases/latest/download/AI-Lamp-Setup.exe) · [首个公开版本 v1.0.0](https://github.com/xiaoming1588/ai-task-lamp/releases/tag/v1.0.0) · [构建指南](BUILD.md) · [MIT](LICENSE)
+[下载 Windows x64 安装包](https://github.com/xmzd-dev/ai-task-lamp/releases/latest/download/AI-Lamp-Setup.exe) · [更新日志](CHANGELOG.md) · [构建指南](BUILD.md) · [MIT](LICENSE)
 
 **AI 还在干活，还是在等我确认？看一眼桌上的灯就知道。**
 
 AI 指示灯是一款 Windows 托盘应用。它读取 Codex、DeepSeek Harness 等编程助手的任务状态，用一盏 USB 三色灯和蜂鸣器提醒你什么时候需要回到电脑前。
 
+**[v1.0.1](https://github.com/xmzd-dev/ai-task-lamp/releases/tag/v1.0.1) 新增动态托盘图标。** 收起窗口后，看一眼任务栏右下角就能区分工作中（黄灯闪烁）和等待确认（黄灯常亮）。
+
 比如，你让 Codex 跑测试，同时让 DeepSeek Harness 改文档。测试先跑完了，灯会**短鸣一声，绿黄交替 6 秒**，然后恢复黄闪。你知道有一项结果可以看，也知道另一项还在执行。
 
 ![运行概览示例，Codex 刚完成一项任务，仍有任务执行或等待确认，灯光绿黄交替](./panel-0.png)
 
-*图中为软件内置的模拟数据。实际使用时，左侧灯效跟随成功写入串口的灯光指令变化。*
+*图中为软件内置的模拟数据。实际使用时，左侧灯效和托盘图标都跟随成功写入串口的灯光指令变化。*
 
 ## 怎么读这盏灯
 
@@ -34,7 +36,7 @@ AI 指示灯是一款 Windows 托盘应用。它读取 Codex、DeepSeek Harness 
 
 ## 安装与使用
 
-> Windows 安装包未做代码签名。请从本仓库的 [Releases](https://github.com/xiaoming1588/ai-task-lamp/releases) 获取安装包及同版本的 SHA-256 校验文件。源码压缩包用于开发，直接使用请下载 EXE。
+> Windows 安装包未做代码签名。请从本仓库的 [Releases](https://github.com/xmzd-dev/ai-task-lamp/releases) 获取安装包及同版本的 SHA-256 校验文件。源码压缩包用于开发，直接使用请下载 EXE。
 
 **实测灯具**　[单筒 USB 三色指示灯（带蜂鸣器） · 淘宝商品页](https://item.taobao.com/item.htm?id=843823173516)
 
@@ -45,7 +47,7 @@ AI 指示灯是一款 Windows 托盘应用。它读取 Codex、DeepSeek Harness 
 3. 依次点击红灯、黄灯、绿灯进行自检。已经识别到串口时无需重装驱动。缺少驱动时可点「检查驱动」，确认后由 Windows 安装随包提供的 WCH 驱动。
 4. 在 Codex 或 DeepSeek Harness 中开启一项新任务。观察黄灯闪烁，任务成功结束后应出现绿灯提示。
 
-关闭窗口会收起到系统托盘。双击托盘图标可重新打开，右键菜单可以静音、熄灯或退出。
+关闭窗口会收起到系统托盘。图标仍会随灯光闪烁或交替变色，熄灯或断开设备时变暗。双击图标可重新打开窗口，右键菜单可以静音、熄灯或退出。
 
 ## 客户端接入
 
